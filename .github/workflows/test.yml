@@ -1,0 +1,32 @@
+name: Test Rclone Upload
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+          curl https://rclone.org/install.sh | sudo bash
+
+      - name: Setup rclone
+        run: |
+          mkdir -p ~/.config/rclone
+          echo "${{ secrets.RCLONE_CONFIG_BASE64 }}" | base64 -d > ~/.config/rclone/rclone.conf
+
+          echo "=== CHECK REMOTE ==="
+          rclone listremotes
+          rclone lsd gdrive:
+
+      - name: Create test file
+        run: |
+          echo "Hello from GitHub Actions $(date)" > test.txt
+
+      - name: Upload to Google Drive
+        run: |
+          rclone copy test.txt gdrive:TEST_RCLONE/ --progress
